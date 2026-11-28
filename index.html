@@ -103,12 +103,14 @@ footer { margin-top: 24px; font-size: 12.5px; color: var(--ink2); border-top: 1p
         نص الفاتحة بالرسم العثماني (رواية حفص) متأكد من مصدرين. التطبيق بيقارن تلاوتك بالآية اللي اخترتها
         وبباقي آيات الفاتحة على مستوى الكلمات بس: أخطاء الحركات والتجويد مش بتتكشف في النسخة دي،
         ولو بتقرأ برواية تانية غير حفص هتظهر فروق. لو التعرّف مش واثق هيقولك «أعد المقطع» بدل ما يخمّن.
+        حدود معروفة: النتيجة الإيجابية معناها إن كلمات الآية المختارة اتسمعت مطابقة، مش إن كل التسجيل صح؛
+        ولو قريت البسملة متصلة بآية من غير وقفة، النموذج ممكن يتجاهل البسملة (بيقيسها تقدير مدة الكلام وبيحذّر لو التسجيل أطول من المتوقع).
         الصوت مش بيتحفظ ولا بيتبعت لأي مكان. النموذج: tarteel-ai/whisper-base-ar-quran (Apache-2.0) بيعمل على جهازك عبر Transformers.js.
     </footer>
 </main>
 
 <script type="module">
-import { VERSES, evaluate, hasSpeech } from './eval-core.js';
+import { VERSES, evaluate, hasSpeech, speechStats } from './eval-core.js';
 
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 const arNum = (n) => String(n).split('').map((d) => AR_DIGITS[+d]).join('');
@@ -253,10 +255,14 @@ function showNoSpeech() {
     $('resultSec').classList.remove('hidden');
 }
 
+let lastSpeechSeconds = null;
+
 async function transcribe(float32) {
     // Never send near-silent audio to the model: it hallucinates plausible
     // Quran words for non-speech input (verified in testing), which can look
     // like a correct verdict.
+    const st = speechStats(float32);
+    lastSpeechSeconds = st.active * 0.1;
     if (!hasSpeech(float32)) { showNoSpeech(); return; }
     if (!modelReady) { pendingAudio = float32; $('recStatus').textContent = 'بيجهّز النموذج من التخزين...'; ensureWorker().postMessage({ type: 'warmup' }); return; }
     $('recStatus').textContent = 'بيحلّل التسجيل على جهازك...';
@@ -320,7 +326,7 @@ $('fileInput').onchange = async (e) => {
 };
 
 function showResult(text) {
-    const r = evaluate(text, current);
+    const r = evaluate(text, current, lastSpeechSeconds);
     const line = $('resultLine'); line.innerHTML = '';
     const verdict = $('verdict');
     $('heardBox').textContent = 'اللي النموذج سمعه: ' + ((text || '').trim() || '(مفيش كلام واضح)');
@@ -348,9 +354,14 @@ function showResult(text) {
             line.appendChild(s);
         });
         if (r.status === 'correct') {
-            verdict.textContent = 'ما شاء الله، كل كلمات الآية ﴿' + arNum(current + 1) + '﴾ طلعت مطابقة في المقطع ده.';
+            verdict.textContent = 'كلمات الآية ﴿' + arNum(current + 1) + '﴾ اللي اخترتها طلعت مطابقة في الكلام اللي اتسمع.';
             verdict.className = 'verdict ok';
-            $('resultNote').textContent = 'المقارنة على مستوى الكلمات بس، مش الحركات ولا التجويد.';
+            $('resultNote').textContent = 'النتيجة دي عن كلمات الآية المختارة بس في المقاطع المسموعة، مش شهادة إن التلاوة كلها صح: الحركات والتجويد مش بتتفحص، ولو قريت أكتر من آية متصلة من غير وقفة ممكن جزء ما يتقيّمش.';
+        } else if (r.status === 'overlong') {
+            verdict.textContent = 'كلمات الآية ﴿' + arNum(current + 1) + '﴾ مطابقة، لكن التسجيل فيه كلام أطول من الآية - ممكن فيه جزء زيادة ما اتقيّمش.';
+            verdict.className = 'verdict bad';
+            $('resultNote').textContent = 'أعد المقطع واقرأ الآية المختارة بس، بوقفة واضحة قبلها وبعدها، عشان النتيجة تبقى عن الآية كلها بثقة.';
+            softCue();
         } else {
             verdict.textContent = 'في ' + arNum(r.wrong.length) + ' من الكلمات مش مطابقة للنص.';
             verdict.className = 'verdict bad';
