@@ -65,13 +65,18 @@ export function hasSpeech(f32) {
 const okCount = (ops) => ops.filter((o) => o.t === 'ok').length;
 
 // transcript: raw model text. selectedIdx: verse the user was asked to recite.
+// speechSeconds: speech-active duration of the recording (optional guard).
 // Returns { status, ops, bestIdx, ... }:
 //   'empty'      - model heard nothing usable
 //   'different'  - transcript matches another verse clearly better
 //   'uncertain'  - transcript matches no verse well enough
 //   'errors'     - compared against selected verse, with mismatching words
 //   'correct'    - full word-level match with the selected verse
-export function evaluate(transcript, selectedIdx) {
+//   'overlong'   - words match, but the recording holds far more speech than
+//                  the matched verse allows: extra recitation may be unjudged.
+//                  (The model silently drops a leading basmala in continuous
+//                  no-pause recitation - verified; this guard catches that.)
+export function evaluate(transcript, selectedIdx, speechSeconds) {
     const hyp = normalize(transcript).split(' ').filter(Boolean);
     if (hyp.length === 0) return { status: 'empty' };
 
@@ -90,6 +95,14 @@ export function evaluate(transcript, selectedIdx) {
     }
     if (ratio < 0.5) return { status: 'uncertain', ops, wrong, ratio };
     if (wrong.length > 0) return { status: 'errors', ops, wrong, ratio };
+    // Duration sanity: a correct match whose recording carries much more
+    // speech than the verse allows probably contains unjudged recitation.
+    // ~2 s/word covers slow tarteel with margin; measured recitations run
+    // 1.3-1.6 s/word. Only downgrades, never upgrades.
+    if (typeof speechSeconds === 'number') {
+        const maxSeconds = refWords[selectedIdx].length * 2.0 + 1.0;
+        if (speechSeconds > maxSeconds) return { status: 'overlong', ops, wrong, ratio, speechSeconds, maxSeconds };
+    }
     return { status: 'correct', ops, wrong, ratio };
 }
 
