@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ثبّت - تسميع الفاتحة بالصوت (نسخة تجريبية)</title>
+<style>
+:root {
+    --ink: #251f21; --ink2: #585254; --ink4: #c0bebf; --hairline: #eae9ea;
+    --sand: #f4efec; --page: #ffffff; --teal: #73a89a; --red: #ed313e;
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+    font-family: -apple-system, "Segoe UI", Tahoma, "Noto Kufi Arabic", sans-serif;
+    background: var(--sand); color: var(--ink); line-height: 1.9;
+    display: flex; justify-content: center; padding: 16px;
+}
+main { background: var(--page); width: 100%; max-width: 430px; border-radius: 24px; padding: 24px 20px 32px; }
+h1 { font-size: 26px; font-weight: 700; }
+.sub { color: var(--ink2); font-size: 14px; margin-top: 2px; }
+section { border-top: 1px solid var(--hairline); margin-top: 20px; padding-top: 18px; }
+h2 { font-size: 18px; margin-bottom: 10px; }
+.verses { display: flex; gap: 8px; flex-wrap: wrap; }
+.verses button, .btn {
+    min-height: 48px; min-width: 48px; border-radius: 8px; border: 1px solid var(--hairline);
+    background: var(--page); color: var(--ink); font: inherit; font-size: 17px; padding: 6px 14px; cursor: pointer;
+}
+.verses button.sel { background: var(--teal); border-color: var(--teal); color: #fff; font-weight: 600; }
+.btn-primary { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 600; }
+.btn-rec { background: var(--red); border-color: var(--red); color: #fff; font-weight: 600; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.note { background: var(--sand); border-radius: 12px; padding: 12px 14px; font-size: 14px; color: var(--ink); }
+.note b { display: block; margin-bottom: 4px; }
+.hidden { display: none !important; }
+.mask { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+.mask span {
+    border: 1px dashed var(--ink4); border-radius: 8px; background: var(--sand);
+    color: var(--ink2); padding: 4px 12px; letter-spacing: 2px; font-size: 18px;
+}
+.status { font-size: 14px; color: var(--ink2); margin-top: 10px; }
+progress { width: 100%; height: 8px; accent-color: var(--teal); }
+.result-word { font-size: 24px; padding: 2px 8px; border-radius: 8px; }
+.result-word.ok { color: var(--ink); }
+.result-word.bad { color: var(--red); background: rgb(237 49 62 / 0.1); border: 1px solid var(--red); }
+.result-word.extra { color: var(--red); border: 1px dashed var(--red); }
+.result-line { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+.verdict { font-size: 17px; font-weight: 600; margin-top: 8px; }
+.verdict.ok { color: var(--teal); }
+.verdict.bad { color: var(--red); }
+footer { margin-top: 24px; font-size: 12.5px; color: var(--ink2); border-top: 1px solid var(--hairline); padding-top: 12px; }
+.heard { font-size: 15px; color: var(--ink2); background: var(--sand); border-radius: 8px; padding: 8px 12px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<main>
+    <h1>ثبّت</h1>
+    <p class="sub">تسميع سورة الفاتحة بالصوت - نسخة تجريبية. الصوت بيتعالج على جهازك، ومش بيتبعت لأي خادم.</p>
+
+    <section id="setup">
+        <h2>١ · جهّز النموذج الصوتي</h2>
+        <p class="note"><b>أول مرة بس: تنزيل حوالي ٢٠٠ ميجابايت</b>النموذج بيشتغل على موبايلك نفسه، عشان كده تسجيلك مش بيخرج من الجهاز. التنزيل مرة واحدة وبعدين بيتخزن في المتصفح. يُفضّل واي فاي.</p>
+        <p><button class="btn btn-primary" id="warmupBtn">حمّل النموذج</button></p>
+        <div id="dlBox" class="hidden">
+            <progress id="dlBar" max="100" value="0"></progress>
+            <p class="status" id="dlStatus">بيحمّل...</p>
+            <p id="heavyBox" class="hidden">
+                <button class="btn btn-primary" id="heavyOk">حمّل ٢٠٠ ميجابايت إضافية وجرّب</button>
+                <button class="btn" id="heavyNo">لا، خلاص</button>
+            </p>
+        </div>
+        <p class="status" id="readyStatus"></p>
+    </section>
+
+    <section>
+        <h2>٢ · اختار الآية وسمّعها من حفظك</h2>
+        <div class="verses" id="versePick"></div>
+        <p class="status">النص مخفي عشان تسمّع من حفظك. لو حابب تتأكد من الآية الأول:</p>
+        <p><button class="btn" id="peekBtn">أظهر نص الآية</button></p>
+        <p id="verseText" class="note hidden" style="font-size:22px"></p>
+    </section>
+
+    <section id="recSec">
+        <h2>٣ · سجّل تلاوتك</h2>
+        <p class="note"><b>إزاي بيشتغل</b>دوس «ابدأ التسجيل»، اقرأ الآية كاملة، وبعدين دوس «وقّف». التحليل بياخد ثواني بعد ما توقف - مش بيظهر كلمة كلمة وانت بتقرأ.</p>
+        <p>
+            <button class="btn btn-primary" id="recBtn">ابدأ التسجيل</button>
+            <button class="btn" id="fileBtn">أو جرّب بملف صوتي</button>
+            <input type="file" id="fileInput" accept="audio/*" class="hidden">
+        </p>
+        <p class="status" id="recStatus"></p>
+    </section>
+
+    <section id="resultSec" class="hidden">
+        <h2>النتيجة</h2>
+        <div class="result-line" id="resultLine"></div>
+        <p class="verdict" id="verdict"></p>
+        <p class="heard" id="heardBox"></p>
+        <p class="status" id="resultNote"></p>
+        <p><button class="btn btn-primary" id="againBtn">سمّع تاني</button></p>
+    </section>
+
+    <footer>
+        نص الفاتحة بالرسم العثماني (رواية حفص) متأكد من مصدرين. المقارنة على مستوى الكلمات بس:
+        أخطاء الحركات والتجويد مش بتتكشف في النسخة دي، ولو بتقرأ برواية تانية غير حفص هتظهر فروق.
+        لو التعرّف مش واثق أو السماعة بعيدة، ممكن يقرأ غلط - عنده شك هيقولك «أعد المقطع».
+        الصوت مش بيتحفظ ولا بيتبعت لأي مكان. النموذج: tarteel-ai/whisper-base-ar-quran (Apache-2.0) بيعمل على جهازك عبر Transformers.js.
+    </footer>
+</main>
+
+<script type="module">
+const VERSES = [
+    'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
+    'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ',
+    'ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
+    'مَٰلِكِ يَوْمِ ٱلدِّينِ',
+    'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ',
+    'ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ',
+    'صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ',
+];
+const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+const arNum = (n) => String(n).split('').map((d) => AR_DIGITS[+d]).join('');
+
+// Same normalization validated in the offline tests: superscript alef becomes a real
+// letter BEFORE stripping harakat, so "مَٰلِكِ" vs "مَلِكِ" stays a visible difference.
+const HARAKAT = /[ً-ْٰٖ-٭ـ]/g;
+const normalize = (s) => s
+    .replace(/ٰ/g, 'ا')
+    .replace(HARAKAT, '')
+    .replace(/[ٱأإآ]/g, 'ا').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+    .replace(/\s+/g, ' ').trim();
+
+function alignRefHyp(refWords, hypWords) {
+    const n = refWords.length, m = hypWords.length;
+    const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+        dp[i][j] = refWords[i] === hypWords[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    const ops = []; let i = 0, j = 0;
+    while (i < n && j < m) {
+        if (refWords[i] === hypWords[j]) { ops.push({ t: 'ok', w: refWords[i] }); i++; j++; }
+        else if (dp[i + 1][j] >= dp[i][j + 1]) { ops.push({ t: 'missing', w: refWords[i] }); i++; }
+        else { ops.push({ t: 'extra', w: hypWords[j] }); j++; }
+    }
+    while (i < n) ops.push({ t: 'missing', w: refWords[i++] });
+    while (j < m) ops.push({ t: 'extra', w: hypWords[j++] });
+    return ops;
+}
+
+const $ = (id) => document.getElementById(id);
+let current = 0;
+let worker = null;
+let modelReady = false;
+let recorder = null;
+let chunks = [];
+
+// gentle two-note cue on detected mistake
+let actx = null;
+function softCue() {
+    try {
+        actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+        const t0 = actx.currentTime;
+        [659.25, 523.25].forEach((f, i) => {
+            const o = actx.createOscillator(), g = actx.createGain();
+            o.type = 'sine'; o.frequency.value = f;
+            const s = t0 + i * 0.16;
+            g.gain.setValueAtTime(0, s);
+            g.gain.linearRampToValueAtTime(0.1, s + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.0001, s + 0.28);
+            o.connect(g).connect(actx.destination); o.start(s); o.stop(s + 0.3);
+        });
+    } catch (e) { /* no audio */ }
+}
+
+const pick = $('versePick');
+VERSES.forEach((v, i) => {
+    const b = document.createElement('button');
+    b.textContent = arNum(i + 1);
+    b.className = i === 0 ? 'sel' : '';
+    b.onclick = () => {
+        current = i;
+        pick.querySelectorAll('button').forEach((x, k) => x.className = k === i ? 'sel' : '');
+        $('verseText').classList.add('hidden'); $('peekBtn').textContent = 'أظهر نص الآية';
+        $('resultSec').classList.add('hidden');
+    };
+    pick.appendChild(b);
+});
+$('peekBtn').onclick = () => {
+    const el = $('verseText');
+    const show = el.classList.contains('hidden');
+    el.classList.toggle('hidden');
+    el.textContent = show ? VERSES[current] + ' ﴿' + arNum(current + 1) + '﴾' : '';
+    $('peekBtn').textContent = show ? 'إخفاء النص' : 'أظهر نص الآية';
+};
+
+function ensureWorker() {
+    if (!worker) {
+        worker = new Worker('worker.js?v=4', { type: 'module' });
+        worker.onmessage = (e) => {
+            const m = e.data;
+            if (m.type === 'download') {
+                $('dlBox').classList.remove('hidden');
+                $('dlBar').value = Math.round(m.progress);
+                $('dlStatus').textContent = 'بيحمّل: ' + m.file + ' (' + Math.round(m.progress) + '٪)';
+            } else if (m.type === 'fallback-wasm') {
+                $('dlStatus').textContent = 'المتصفح ده مش بيدعم التشغيل السريع (WebGPU). الوضع الأبطأ هيحمّل نفس الـ٢٠٠ ميجابايت تقريبًا لكنه أبطأ بكتير، ومش مضمون على كل الأجهزة.';
+            } else if (m.type === 'confirm-heavy') {
+                $('dlStatus').textContent = 'الوضع الأبطأ الأول ما اشتغلش. المحاولة الأخيرة محتاجة تنزيل ٢٠٠ ميجابايت إضافية، وممكن برضه ما تشتغلش على الجهاز ده.';
+                $('heavyBox').classList.remove('hidden');
+            } else if (m.type === 'ready') {
+                modelReady = true;
+                $('dlBox').classList.add('hidden');
+                $('readyStatus').textContent = 'النموذج جاهز على جهازك.';
+                $('warmupBtn').textContent = 'النموذج جاهز'; $('warmupBtn').disabled = true;
+                $('recBtn').disabled = false; $('fileBtn').disabled = false;
+                if (pendingAudio) { const a = pendingAudio; pendingAudio = null; transcribe(a); }
+            } else if (m.type === 'result') {
+                showResult(m.text);
+            } else if (m.type === 'error') {
+                $('recStatus').textContent = 'حصل خطأ: ' + m.message;
+                $('dlStatus').textContent = 'حصل خطأ في التحميل: ' + m.message;
+            }
+        };
+    }
+    return worker;
+}
+
+$('heavyOk').onclick = () => {
+    $('heavyBox').classList.add('hidden');
+    $('dlStatus').textContent = 'بيحمّل النسخة الأثقل...';
+    ensureWorker().postMessage({ type: 'confirm-heavy-ok' });
+};
+$('heavyNo').onclick = () => {
+    $('heavyBox').classList.add('hidden');
+    ensureWorker().postMessage({ type: 'confirm-heavy-no' });
+    $('warmupBtn').disabled = false; $('warmupBtn').textContent = 'حمّل النموذج';
+};
+
+$('warmupBtn').onclick = () => {
+    $('warmupBtn').disabled = true;
+    $('dlBox').classList.remove('hidden');
+    ensureWorker().postMessage({ type: 'warmup' });
+};
+
+async function to16kMono(buffer) {
+    const ctx = new OfflineAudioContext(1, 1, 16000);
+    const decoded = await ctx.decodeAudioData(buffer);
+    const out = new OfflineAudioContext(1, Math.ceil(decoded.duration * 16000), 16000);
+    const src = out.createBufferSource(); src.buffer = decoded; src.connect(out.destination); src.start();
+    const rendered = await out.startRendering();
+    return rendered.getChannelData(0);
+}
+
+let pendingAudio = null;
+async function transcribe(float32) {
+    if (!modelReady) { pendingAudio = float32; $('recStatus').textContent = 'مستني النموذج يجهز...'; return; }
+    $('recStatus').textContent = 'بيحلّل التسجيل على جهازك... (ثواني)';
+    $('resultSec').classList.add('hidden');
+    ensureWorker().postMessage({ type: 'transcribe', audio: float32 });
+}
+
+$('recBtn').onclick = async () => {
+    if (recorder && recorder.state === 'recording') {
+        recorder.stop();
+        return;
+    }
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        chunks = [];
+        recorder = new MediaRecorder(stream);
+        recorder.ondataavailable = (e) => chunks.push(e.data);
+        recorder.onstop = async () => {
+            stream.getTracks().forEach((t) => t.stop());
+            $('recBtn').textContent = 'ابدأ التسجيل'; $('recBtn').className = 'btn btn-primary';
+            $('recStatus').textContent = 'بيحوّل التسجيل...';
+            const blob = new Blob(chunks, { type: recorder.mimeType });
+            const buf = await blob.arrayBuffer();
+            try {
+                transcribe(await to16kMono(buf));
+            } catch (err) {
+                $('recStatus').textContent = 'مش قادر أقرأ التسجيل ده. جرّب تسجّل تاني.';
+            }
+        };
+        recorder.start();
+        $('recBtn').textContent = 'وقّف التسجيل'; $('recBtn').className = 'btn btn-rec';
+        $('recStatus').textContent = 'بي سجّل... اقرأ الآية كاملة وبعدين دوس وقّف.';
+    } catch (e) {
+        $('recStatus').textContent = 'المتصفح رفض الميكروفون. اسمح بالوصول من إعدادات الموقع، أو جرّب بملف صوتي.';
+    }
+};
+
+$('fileBtn').onclick = () => $('fileInput').click();
+$('fileInput').onchange = async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    $('recStatus').textContent = 'بيحوّل الملف...';
+    try {
+        transcribe(await to16kMono(await f.arrayBuffer()));
+    } catch (err) {
+        $('recStatus').textContent = 'مش قادر أقرأ الملف ده. جرّب ملف صوتي تاني.';
+    }
+};
+
+function showResult(text) {
+    const hyp = normalize(text);
+    const ref = normalize(VERSES[current]);
+    const ops = alignRefHyp(ref.split(' '), hyp.split(' ').filter(Boolean));
+    const wrong = ops.filter((o) => o.t !== 'ok');
+    const line = $('resultLine'); line.innerHTML = '';
+    ops.forEach((o) => {
+        const s = document.createElement('span');
+        s.className = 'result-word ' + (o.t === 'ok' ? 'ok' : o.t === 'extra' ? 'extra' : 'bad');
+        s.textContent = o.w;
+        s.title = o.t === 'ok' ? 'صح' : o.t === 'missing' ? 'ناقصة أو مختلفة' : 'زيادة عن الآية';
+        line.appendChild(s);
+    });
+    $('heardBox').textContent = 'اللي النموذج سمعه: ' + (text.trim() || '(مفيش كلام واضح)');
+    const verdict = $('verdict');
+    const ratio = ops.length ? ops.filter((o) => o.t === 'ok').length / ops.length : 0;
+    if (!text.trim() || ratio < 0.5) {
+        verdict.textContent = 'التعرّف مش واثق - أعد المقطع في مكان أهدى وقريب من المايك.';
+        verdict.className = 'verdict bad';
+        $('resultNote').textContent = 'ده مش معناه إنك غلطت؛ ممكن السماعة أو الضوضاء.';
+    } else if (wrong.length === 0) {
+        verdict.textContent = 'ما شاء الله، كل كلمات الآية طلعت مطابقة.';
+        verdict.className = 'verdict ok';
+        $('resultNote').textContent = 'المقارنة على مستوى الكلمات بس، مش الحركات ولا التجويد.';
+    } else {
+        verdict.textContent = 'في ' + arNum(wrong.length) + ' من الكلمات مش مطابقة للنص.';
+        verdict.className = 'verdict bad';
+        $('resultNote').textContent = 'الأحمر: كلمة ناقصة أو مختلفة عن المتوقع. المنقّط: كلمة زيادة سمعها النموذج. لو إنت متأكد إنك قريت صح، أعد المقطع - ممكن يكون خطأ تعرّف.';
+        softCue();
+    }
+    $('recStatus').textContent = '';
+    $('resultSec').classList.remove('hidden');
+    $('resultSec').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+$('againBtn').onclick = () => { $('resultSec').classList.add('hidden'); };
+
+// initial state: recording disabled until model ready
+$('recBtn').disabled = true; $('fileBtn').disabled = true;
+</script>
+</body>
+</html>
