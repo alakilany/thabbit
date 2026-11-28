@@ -293,7 +293,15 @@ $('fileInput').onchange = async (e) => {
     if (!f) return;
     $('recStatus').textContent = 'بيحوّل الملف...';
     try {
-        transcribe(await to16kMono(await f.arrayBuffer()));
+        let buf;
+        try {
+            buf = await f.arrayBuffer();
+        } catch (e) {
+            // some browsers hand the change event before the file is fully readable
+            await new Promise((r) => setTimeout(r, 800));
+            buf = await f.arrayBuffer();
+        }
+        transcribe(await to16kMono(buf));
     } catch (err) {
         $('recStatus').textContent = 'مش قادر أقرأ الملف ده. جرّب ملف صوتي تاني.';
     }
