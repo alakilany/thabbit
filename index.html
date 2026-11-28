@@ -53,6 +53,10 @@ footer { margin-top: 24px; font-size: 12.5px; color: var(--ink2); border-top: 1p
 </head>
 <body>
 <main>
+    <div id="pauseBanner" class="hidden" style="background:#fdecea;border:2px solid #c0392b;border-radius:10px;padding:14px;margin-bottom:16px">
+        <h2 style="color:#c0392b;margin:0 0 8px">النسخة التجريبية متوقفة مؤقتًا</h2>
+        <p style="margin:0">في الاختبار، النموذج قرأ نتيجة غلط: سمع تسجيل آية وقال إنها آية تانية مطابقة تمامًا. يعني النتائج دلوقتي <b>مش موثوقة</b>. عشان كده قفلنا التسجيل والتحليل لحد ما نلاقي المشكلة ونصلّحها. الصوت لسه بيتعالج على الجهاز بس، ومفيش حاجة بتتبعت لأي خادم.</p>
+    </div>
     <h1>ثبّت</h1>
     <p class="sub">تسميع سورة الفاتحة بالصوت - نسخة تجريبية. الصوت بيتعالج على جهازك، ومش بيتبعت لأي خادم.</p>
 
@@ -370,6 +374,18 @@ $('againBtn').onclick = () => { $('resultSec').classList.add('hidden'); };
 
 // initial state: recording disabled until model ready
 $('recBtn').disabled = true; $('fileBtn').disabled = true;
+
+// Published demo is paused: analysis proved unreliable in testing (wrong-verse audio
+// verdicted as a perfect match). Disable everything on the public host only;
+// local copies (file:// / localhost) stay fully functional for diagnosis.
+if (location.hostname.endsWith('github.io')) {
+    $('pauseBanner').classList.remove('hidden');
+    for (const id of ['warmupBtn', 'recBtn', 'fileBtn']) {
+        const b = $(id); b.disabled = true; b.onclick = null; b.title = 'متوقف مؤقتًا';
+        b.style.opacity = '0.45'; b.style.cursor = 'not-allowed';
+    }
+    $('recStatus').textContent = 'التجربة متوقفة مؤقتًا - شوف التنبيه فوق.';
+}
 </script>
 </body>
 </html>
