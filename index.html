@@ -32,11 +32,6 @@ h2 { font-size: 18px; margin-bottom: 10px; }
 .note { background: var(--sand); border-radius: 12px; padding: 12px 14px; font-size: 14px; color: var(--ink); }
 .note b { display: block; margin-bottom: 4px; }
 .hidden { display: none !important; }
-.mask { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
-.mask span {
-    border: 1px dashed var(--ink4); border-radius: 8px; background: var(--sand);
-    color: var(--ink2); padding: 4px 12px; letter-spacing: 2px; font-size: 18px;
-}
 .status { font-size: 14px; color: var(--ink2); margin-top: 10px; }
 progress { width: 100%; height: 8px; accent-color: var(--teal); }
 .result-word { font-size: 24px; padding: 2px 8px; border-radius: 8px; }
@@ -48,21 +43,21 @@ progress { width: 100%; height: 8px; accent-color: var(--teal); }
 .verdict.ok { color: var(--teal); }
 .verdict.bad { color: var(--red); }
 footer { margin-top: 24px; font-size: 12.5px; color: var(--ink2); border-top: 1px solid var(--hairline); padding-top: 12px; }
-.heard { font-size: 15px; color: var(--ink2); background: var(--sand); border-radius: 8px; padding: 8px 12px; margin-top: 10px; }
+.heard { font-size: 15px; color: var(--ink2); background: var(--sand); border-radius: 8px; padding: 8px 12px; margin-top: 10px; word-break: break-word; }
 </style>
 </head>
 <body>
 <main>
     <div id="pauseBanner" class="hidden" style="background:#fdecea;border:2px solid #c0392b;border-radius:10px;padding:14px;margin-bottom:16px">
-        <h2 style="color:#c0392b;margin:0 0 8px">النسخة التجريبية متوقفة مؤقتًا</h2>
-        <p style="margin:0">في الاختبار، النموذج قرأ نتيجة غلط: سمع تسجيل آية وقال إنها آية تانية مطابقة تمامًا. يعني النتائج دلوقتي <b>مش موثوقة</b>. عشان كده قفلنا التسجيل والتحليل لحد ما نلاقي المشكلة ونصلّحها. الصوت لسه بيتعالج على الجهاز بس، ومفيش حاجة بتتبعت لأي خادم.</p>
+        <h2 style="color:#c0392b;margin:0 0 8px">النسخة التجريبية متوقفة مؤقتًا للصيانة</h2>
+        <p style="margin:0">بنصلّح التقييم ونراجعه باختبارات صح وغلط قبل ما نرجّعه. الصوت بيتعالج على الجهاز بس، ومفيش حاجة بتتبعت لأي خادم.</p>
     </div>
     <h1>ثبّت</h1>
     <p class="sub">تسميع سورة الفاتحة بالصوت - نسخة تجريبية. الصوت بيتعالج على جهازك، ومش بيتبعت لأي خادم.</p>
 
     <section id="setup">
         <h2>١ · جهّز النموذج الصوتي</h2>
-        <p class="note"><b>أول مرة بس: تنزيل حوالي ٢٠٠ ميجابايت</b>النموذج بيشتغل على موبايلك نفسه، عشان كده تسجيلك مش بيخرج من الجهاز. التنزيل مرة واحدة وبعدين بيتخزن في المتصفح. يُفضّل واي فاي. وخد بالك: أول تحليل صوت بعدها بطيء (ممكن يوصل لحد ١٠ دقائق مرة واحدة)، واللي بعده أسرع بكتير.</p>
+        <p class="note"><b>أول مرة بس: تنزيل حوالي ٢٠٠ ميجابايت</b>النموذج بيشتغل على موبايلك نفسه، عشان كده تسجيلك مش بيخرج من الجهاز. التنزيل مرة واحدة وبعدين بيتخزن في المتصفح. يُفضّل واي فاي. بعد التنزيل بيجهّز نفسه مرة واحدة (ممكن ياخد دقائق)، وبعدها التحليل بيبقى أسرع بكتير.</p>
         <p><button class="btn btn-primary" id="warmupBtn">حمّل النموذج</button></p>
         <div id="dlBox" class="hidden">
             <progress id="dlBar" max="100" value="0"></progress>
@@ -85,7 +80,7 @@ footer { margin-top: 24px; font-size: 12.5px; color: var(--ink2); border-top: 1p
 
     <section id="recSec">
         <h2>٣ · سجّل تلاوتك</h2>
-        <p class="note"><b>إزاي بيشتغل</b>دوس «ابدأ التسجيل»، اقرأ الآية كاملة، وبعدين دوس «وقّف». التحليل بيشتغل بعد ما توقف - مش بيظهر كلمة كلمة وانت بتقرأ. <b>خد بالك:</b> أول تحليل بعد تنزيل النموذج بطيء جدًا (في اختبارنا خد حوالي ٨ دقائق، تجهيز لمرة واحدة)، وبعدها التحليل خد حوالي دقيقة ونص على جهاز الاختبار، وممكن يختلف من موبايل لموبايل.</p>
+        <p class="note"><b>إزاي بيشتغل</b>دوس «ابدأ التسجيل»، اقرأ الآية كاملة، وبعدين دوس «وقّف». التحليل بيشتغل بعد ما توقف - مش بيظهر كلمة كلمة وانت بتقرأ. لو وقّفت وقرّيت آية تانية، كل مقطع بيتحلّل لوحده وبيتحسب في النتيجة.</p>
         <p>
             <button class="btn btn-primary" id="recBtn">ابدأ التسجيل</button>
             <button class="btn" id="fileBtn">أو جرّب بملف صوتي</button>
@@ -105,50 +100,18 @@ footer { margin-top: 24px; font-size: 12.5px; color: var(--ink2); border-top: 1p
     </section>
 
     <footer>
-        نص الفاتحة بالرسم العثماني (رواية حفص) متأكد من مصدرين. المقارنة على مستوى الكلمات بس:
-        أخطاء الحركات والتجويد مش بتتكشف في النسخة دي، ولو بتقرأ برواية تانية غير حفص هتظهر فروق.
-        لو التعرّف مش واثق أو السماعة بعيدة، ممكن يقرأ غلط - عنده شك هيقولك «أعد المقطع».
+        نص الفاتحة بالرسم العثماني (رواية حفص) متأكد من مصدرين. التطبيق بيقارن تلاوتك بالآية اللي اخترتها
+        وبباقي آيات الفاتحة على مستوى الكلمات بس: أخطاء الحركات والتجويد مش بتتكشف في النسخة دي،
+        ولو بتقرأ برواية تانية غير حفص هتظهر فروق. لو التعرّف مش واثق هيقولك «أعد المقطع» بدل ما يخمّن.
         الصوت مش بيتحفظ ولا بيتبعت لأي مكان. النموذج: tarteel-ai/whisper-base-ar-quran (Apache-2.0) بيعمل على جهازك عبر Transformers.js.
     </footer>
 </main>
 
 <script type="module">
-const VERSES = [
-    'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
-    'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ',
-    'ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
-    'مَٰلِكِ يَوْمِ ٱلدِّينِ',
-    'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ',
-    'ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ',
-    'صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ',
-];
+import { VERSES, evaluate, hasSpeech } from './eval-core.js';
+
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 const arNum = (n) => String(n).split('').map((d) => AR_DIGITS[+d]).join('');
-
-// Same normalization validated in the offline tests: superscript alef becomes a real
-// letter BEFORE stripping harakat, so "مَٰلِكِ" vs "مَلِكِ" stays a visible difference.
-const HARAKAT = /[ً-ْٰٖ-٭ـ]/g;
-const normalize = (s) => s
-    .replace(/ٰ/g, 'ا')
-    .replace(HARAKAT, '')
-    .replace(/[ٱأإآ]/g, 'ا').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
-    .replace(/\s+/g, ' ').trim();
-
-function alignRefHyp(refWords, hypWords) {
-    const n = refWords.length, m = hypWords.length;
-    const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
-    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
-        dp[i][j] = refWords[i] === hypWords[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
-    const ops = []; let i = 0, j = 0;
-    while (i < n && j < m) {
-        if (refWords[i] === hypWords[j]) { ops.push({ t: 'ok', w: refWords[i] }); i++; j++; }
-        else if (dp[i + 1][j] >= dp[i][j + 1]) { ops.push({ t: 'missing', w: refWords[i] }); i++; }
-        else { ops.push({ t: 'extra', w: hypWords[j] }); j++; }
-    }
-    while (i < n) ops.push({ t: 'missing', w: refWords[i++] });
-    while (j < m) ops.push({ t: 'extra', w: hypWords[j++] });
-    return ops;
-}
 
 const $ = (id) => document.getElementById(id);
 let current = 0;
@@ -196,9 +159,12 @@ $('peekBtn').onclick = () => {
     $('peekBtn').textContent = show ? 'إخفاء النص' : 'أظهر نص الآية';
 };
 
+let pendingAudio = null;
+let analysisWatchdog = null;
+
 function ensureWorker() {
     if (!worker) {
-        worker = new Worker('worker.js?v=4', { type: 'module' });
+        worker = new Worker('worker.js?v=5', { type: 'module' });
         worker.onmessage = (e) => {
             const m = e.data;
             if (m.type === 'download') {
@@ -210,6 +176,8 @@ function ensureWorker() {
             } else if (m.type === 'confirm-heavy') {
                 $('dlStatus').textContent = 'الوضع الأبطأ الأول ما اشتغلش. المحاولة الأخيرة محتاجة تنزيل ٢٠٠ ميجابايت إضافية، وممكن برضه ما تشتغلش على الجهاز ده.';
                 $('heavyBox').classList.remove('hidden');
+            } else if (m.type === 'compiling') {
+                $('dlStatus').textContent = 'خلّص التنزيل. بيجهّز النموذج مرة واحدة - ممكن ياخد دقائق.';
             } else if (m.type === 'ready') {
                 modelReady = true;
                 $('dlBox').classList.add('hidden');
@@ -217,6 +185,8 @@ function ensureWorker() {
                 $('warmupBtn').textContent = 'النموذج جاهز'; $('warmupBtn').disabled = true;
                 $('recBtn').disabled = false; $('fileBtn').disabled = false;
                 if (pendingAudio) { const a = pendingAudio; pendingAudio = null; transcribe(a); }
+            } else if (m.type === 'analyzing') {
+                $('recStatus').textContent = 'بيحلّل المقطع ' + arNum(m.segment) + ' من ' + arNum(m.total) + '...';
             } else if (m.type === 'result') {
                 clearTimeout(analysisWatchdog); analysisWatchdog = null;
                 $('cancelBtn').classList.add('hidden');
@@ -246,6 +216,7 @@ $('heavyNo').onclick = () => {
 $('warmupBtn').onclick = () => {
     $('warmupBtn').disabled = true;
     $('dlBox').classList.remove('hidden');
+    $('dlStatus').textContent = 'بيحمّل...';
     ensureWorker().postMessage({ type: 'warmup' });
 };
 
@@ -257,9 +228,6 @@ async function to16kMono(buffer) {
     const rendered = await out.startRendering();
     return rendered.getChannelData(0);
 }
-
-let pendingAudio = null;
-let analysisWatchdog = null;
 
 function stopAnalysis(message) {
     clearTimeout(analysisWatchdog); analysisWatchdog = null;
@@ -274,9 +242,24 @@ function stopAnalysis(message) {
 
 $('cancelBtn').onclick = () => stopAnalysis('اتلغى التحليل. تقدر تجرّب تاني في أي وقت.');
 
+function showNoSpeech() {
+    $('recStatus').textContent = '';
+    $('resultLine').innerHTML = '';
+    const verdict = $('verdict');
+    verdict.textContent = 'مفيش كلام واضح في المقطع ده.';
+    verdict.className = 'verdict bad';
+    $('heardBox').textContent = 'التسجيل كان فاضي أو هادي جدًا.';
+    $('resultNote').textContent = 'قرّب من المايك وجرّب تاني.';
+    $('resultSec').classList.remove('hidden');
+}
+
 async function transcribe(float32) {
+    // Never send near-silent audio to the model: it hallucinates plausible
+    // Quran words for non-speech input (verified in testing), which can look
+    // like a correct verdict.
+    if (!hasSpeech(float32)) { showNoSpeech(); return; }
     if (!modelReady) { pendingAudio = float32; $('recStatus').textContent = 'بيجهّز النموذج من التخزين...'; ensureWorker().postMessage({ type: 'warmup' }); return; }
-    $('recStatus').textContent = 'بيحلّل التسجيل على جهازك... أول مرة ممكن تاخد دقائق.';
+    $('recStatus').textContent = 'بيحلّل التسجيل على جهازك...';
     $('cancelBtn').classList.remove('hidden');
     clearTimeout(analysisWatchdog);
     analysisWatchdog = setTimeout(() => {
@@ -337,34 +320,43 @@ $('fileInput').onchange = async (e) => {
 };
 
 function showResult(text) {
-    const hyp = normalize(text);
-    const ref = normalize(VERSES[current]);
-    const ops = alignRefHyp(ref.split(' '), hyp.split(' ').filter(Boolean));
-    const wrong = ops.filter((o) => o.t !== 'ok');
+    const r = evaluate(text, current);
     const line = $('resultLine'); line.innerHTML = '';
-    ops.forEach((o) => {
-        const s = document.createElement('span');
-        s.className = 'result-word ' + (o.t === 'ok' ? 'ok' : o.t === 'extra' ? 'extra' : 'bad');
-        s.textContent = o.w;
-        s.title = o.t === 'ok' ? 'صح' : o.t === 'missing' ? 'ناقصة أو مختلفة' : 'زيادة عن الآية';
-        line.appendChild(s);
-    });
-    $('heardBox').textContent = 'اللي النموذج سمعه: ' + (text.trim() || '(مفيش كلام واضح)');
     const verdict = $('verdict');
-    const ratio = ops.length ? ops.filter((o) => o.t === 'ok').length / ops.length : 0;
-    if (!text.trim() || ratio < 0.5) {
+    $('heardBox').textContent = 'اللي النموذج سمعه: ' + ((text || '').trim() || '(مفيش كلام واضح)');
+
+    if (r.status === 'empty') {
+        verdict.textContent = 'مفيش كلام واضح في المقطع ده.';
+        verdict.className = 'verdict bad';
+        $('resultNote').textContent = 'قرّب من المايك وجرّب تاني.';
+    } else if (r.status === 'different') {
+        verdict.textContent = 'النموذج سمع الآية ﴿' + arNum(r.bestIdx + 1) + '﴾ مش الآية ﴿' + arNum(current + 1) + '﴾ اللي اخترتها.';
+        verdict.className = 'verdict bad';
+        $('resultNote').textContent = 'لو قريت الآية الصح، أعد المقطع. لو اخترت آية غلط، غيّر الاختيار وسمّع تاني.';
+        softCue();
+    } else if (r.status === 'uncertain') {
         verdict.textContent = 'التعرّف مش واثق - أعد المقطع في مكان أهدى وقريب من المايك.';
         verdict.className = 'verdict bad';
         $('resultNote').textContent = 'ده مش معناه إنك غلطت؛ ممكن السماعة أو الضوضاء.';
-    } else if (wrong.length === 0) {
-        verdict.textContent = 'ما شاء الله، كل كلمات الآية طلعت مطابقة.';
-        verdict.className = 'verdict ok';
-        $('resultNote').textContent = 'المقارنة على مستوى الكلمات بس، مش الحركات ولا التجويد.';
     } else {
-        verdict.textContent = 'في ' + arNum(wrong.length) + ' من الكلمات مش مطابقة للنص.';
-        verdict.className = 'verdict bad';
-        $('resultNote').textContent = 'الأحمر: كلمة ناقصة أو مختلفة عن المتوقع. المنقّط: كلمة زيادة سمعها النموذج. لو إنت متأكد إنك قريت صح، أعد المقطع - ممكن يكون خطأ تعرّف.';
-        softCue();
+        // 'errors' or 'correct': show the word-level comparison.
+        r.ops.forEach((o) => {
+            const s = document.createElement('span');
+            s.className = 'result-word ' + (o.t === 'ok' ? 'ok' : o.t === 'extra' ? 'extra' : 'bad');
+            s.textContent = o.w;
+            s.title = o.t === 'ok' ? 'صح' : o.t === 'missing' ? 'ناقصة أو مختلفة' : 'زيادة عن الآية';
+            line.appendChild(s);
+        });
+        if (r.status === 'correct') {
+            verdict.textContent = 'ما شاء الله، كل كلمات الآية ﴿' + arNum(current + 1) + '﴾ طلعت مطابقة في المقطع ده.';
+            verdict.className = 'verdict ok';
+            $('resultNote').textContent = 'المقارنة على مستوى الكلمات بس، مش الحركات ولا التجويد.';
+        } else {
+            verdict.textContent = 'في ' + arNum(r.wrong.length) + ' من الكلمات مش مطابقة للنص.';
+            verdict.className = 'verdict bad';
+            $('resultNote').textContent = 'الأحمر: كلمة ناقصة أو مختلفة عن المتوقع. المنقّط: كلمة زيادة سمعها النموذج. لو إنت متأكد إنك قريت صح، أعد المقطع - ممكن يكون خطأ تعرّف.';
+            softCue();
+        }
     }
     $('recStatus').textContent = '';
     $('resultSec').classList.remove('hidden');
@@ -375,16 +367,15 @@ $('againBtn').onclick = () => { $('resultSec').classList.add('hidden'); };
 // initial state: recording disabled until model ready
 $('recBtn').disabled = true; $('fileBtn').disabled = true;
 
-// Published demo is paused: analysis proved unreliable in testing (wrong-verse audio
-// verdicted as a perfect match). Disable everything on the public host only;
-// local copies (file:// / localhost) stay fully functional for diagnosis.
-if (location.hostname.endsWith('github.io')) {
+// The public page stays paused until the fixed assessment passes live testing;
+// the test build is reached with ?test=1 on the same URL.
+if (location.hostname.endsWith('github.io') && !location.search.includes('test=1')) {
     $('pauseBanner').classList.remove('hidden');
     for (const id of ['warmupBtn', 'recBtn', 'fileBtn']) {
         const b = $(id); b.disabled = true; b.onclick = null; b.title = 'متوقف مؤقتًا';
         b.style.opacity = '0.45'; b.style.cursor = 'not-allowed';
     }
-    $('recStatus').textContent = 'التجربة متوقفة مؤقتًا - شوف التنبيه فوق.';
+    $('recStatus').textContent = 'التجربة متوقفة مؤقتًا للصيانة.';
 }
 </script>
 </body>
