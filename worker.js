@@ -1,6 +1,7 @@
 // ثبّت - on-device recitation worker. Runs Whisper (Quran fine-tune) via Transformers.js.
 // Audio never leaves the device. Model is downloaded once (~146 MB) and cached by the browser.
 import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6';
+import { normalizeGain, findSpeechSegments } from './eval-core.js';
 
 env.allowLocalModels = false;
 
@@ -64,11 +65,25 @@ function getTranscriber() {
     return transcriberPromise;
 }
 
+// One throwaway inference right after load. The first real inference compiles
+// the execution graph (measured at several minutes on WebGPU in testing), so
+// it belongs to the download/prepare step, not the user's first recitation.
+async function warmupInference(transcriber) {
+    self.postMessage({ type: 'compiling' });
+    try {
+        await transcriber(new Float32Array(8000), { return_timestamps: false });
+    } catch (e) {
+        // A failed throwaway run does not block readiness; real analyses
+        // surface their own errors.
+    }
+}
+
 self.onmessage = async (e) => {
     const msg = e.data;
     if (msg.type === 'warmup') {
         try {
-            await getTranscriber();
+            const transcriber = await getTranscriber();
+            await warmupInference(transcriber);
             self.postMessage({ type: 'ready' });
         } catch (err) {
             transcriberPromise = null;
@@ -83,8 +98,23 @@ self.onmessage = async (e) => {
     if (msg.type === 'transcribe') {
         try {
             const transcriber = await getTranscriber();
-            const out = await transcriber(msg.audio, { return_timestamps: false });
-            self.postMessage({ type: 'result', text: out.text || '' });
+            const audio = normalizeGain(msg.audio);
+            const segments = findSpeechSegments(audio);
+            if (segments.length === 0) {
+                self.postMessage({ type: 'result', text: '' });
+                return;
+            }
+            const parts = [];
+            for (let i = 0; i < segments.length; i++) {
+                if (segments.length > 1) {
+                    self.postMessage({ type: 'analyzing', segment: i + 1, total: segments.length });
+                }
+                const [a, b] = segments[i];
+                const slice = audio.slice(Math.floor(a * 16000), Math.floor(b * 16000));
+                const out = await transcriber(slice, { return_timestamps: false });
+                if (out.text && out.text.trim()) parts.push(out.text.trim());
+            }
+            self.postMessage({ type: 'result', text: parts.join(' ') });
         } catch (err) {
             self.postMessage({ type: 'error', message: String(err && err.message || err) });
         }
