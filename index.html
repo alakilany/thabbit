@@ -58,7 +58,7 @@ footer { margin-top: 24px; font-size: 12.5px; color: var(--ink2); border-top: 1p
 
     <section id="setup">
         <h2>١ · جهّز النموذج الصوتي</h2>
-        <p class="note"><b>أول مرة بس: تنزيل حوالي ٢٠٠ ميجابايت</b>النموذج بيشتغل على موبايلك نفسه، عشان كده تسجيلك مش بيخرج من الجهاز. التنزيل مرة واحدة وبعدين بيتخزن في المتصفح. يُفضّل واي فاي.</p>
+        <p class="note"><b>أول مرة بس: تنزيل حوالي ٢٠٠ ميجابايت</b>النموذج بيشتغل على موبايلك نفسه، عشان كده تسجيلك مش بيخرج من الجهاز. التنزيل مرة واحدة وبعدين بيتخزن في المتصفح. يُفضّل واي فاي. وخد بالك: أول تحليل صوت بعدها بطيء (ممكن يوصل لحد ١٠ دقائق مرة واحدة)، واللي بعده أسرع بكتير.</p>
         <p><button class="btn btn-primary" id="warmupBtn">حمّل النموذج</button></p>
         <div id="dlBox" class="hidden">
             <progress id="dlBar" max="100" value="0"></progress>
@@ -81,11 +81,12 @@ footer { margin-top: 24px; font-size: 12.5px; color: var(--ink2); border-top: 1p
 
     <section id="recSec">
         <h2>٣ · سجّل تلاوتك</h2>
-        <p class="note"><b>إزاي بيشتغل</b>دوس «ابدأ التسجيل»، اقرأ الآية كاملة، وبعدين دوس «وقّف». التحليل بياخد ثواني بعد ما توقف - مش بيظهر كلمة كلمة وانت بتقرأ.</p>
+        <p class="note"><b>إزاي بيشتغل</b>دوس «ابدأ التسجيل»، اقرأ الآية كاملة، وبعدين دوس «وقّف». التحليل بيشتغل بعد ما توقف - مش بيظهر كلمة كلمة وانت بتقرأ. <b>خد بالك:</b> أول تحليل بعد تنزيل النموذج بطيء جدًا (في اختبارنا خد حوالي ٨ دقائق، تجهيز لمرة واحدة)، وبعدها التحليل خد حوالي دقيقة ونص على جهاز الاختبار، وممكن يختلف من موبايل لموبايل.</p>
         <p>
             <button class="btn btn-primary" id="recBtn">ابدأ التسجيل</button>
             <button class="btn" id="fileBtn">أو جرّب بملف صوتي</button>
             <input type="file" id="fileInput" accept="audio/*" class="hidden">
+            <button class="btn hidden" id="cancelBtn">إلغاء التحليل</button>
         </p>
         <p class="status" id="recStatus"></p>
     </section>
@@ -213,8 +214,12 @@ function ensureWorker() {
                 $('recBtn').disabled = false; $('fileBtn').disabled = false;
                 if (pendingAudio) { const a = pendingAudio; pendingAudio = null; transcribe(a); }
             } else if (m.type === 'result') {
+                clearTimeout(analysisWatchdog); analysisWatchdog = null;
+                $('cancelBtn').classList.add('hidden');
                 showResult(m.text);
             } else if (m.type === 'error') {
+                clearTimeout(analysisWatchdog); analysisWatchdog = null;
+                $('cancelBtn').classList.add('hidden');
                 $('recStatus').textContent = 'حصل خطأ: ' + m.message;
                 $('dlStatus').textContent = 'حصل خطأ في التحميل: ' + m.message;
             }
@@ -250,9 +255,29 @@ async function to16kMono(buffer) {
 }
 
 let pendingAudio = null;
+let analysisWatchdog = null;
+
+function stopAnalysis(message) {
+    clearTimeout(analysisWatchdog); analysisWatchdog = null;
+    if (worker) { worker.terminate(); worker = null; }
+    modelReady = false;
+    $('cancelBtn').classList.add('hidden');
+    $('resultSec').classList.add('hidden');
+    $('warmupBtn').disabled = false; $('warmupBtn').textContent = 'حمّل النموذج';
+    $('readyStatus').textContent = '';
+    $('recStatus').textContent = message;
+}
+
+$('cancelBtn').onclick = () => stopAnalysis('اتلغى التحليل. تقدر تجرّب تاني في أي وقت.');
+
 async function transcribe(float32) {
-    if (!modelReady) { pendingAudio = float32; $('recStatus').textContent = 'مستني النموذج يجهز...'; return; }
-    $('recStatus').textContent = 'بيحلّل التسجيل على جهازك... (ثواني)';
+    if (!modelReady) { pendingAudio = float32; $('recStatus').textContent = 'بيجهّز النموذج من التخزين...'; ensureWorker().postMessage({ type: 'warmup' }); return; }
+    $('recStatus').textContent = 'بيحلّل التسجيل على جهازك... أول مرة ممكن تاخد دقائق.';
+    $('cancelBtn').classList.remove('hidden');
+    clearTimeout(analysisWatchdog);
+    analysisWatchdog = setTimeout(() => {
+        stopAnalysis('التحليل خد وقت أطول من المتوقع واتلغى. جرّب تاني - ولو تكرر كتير، يبقى المتصفح ده مش مناسب للتطبيق.');
+    }, 12 * 60 * 1000);
     $('resultSec').classList.add('hidden');
     ensureWorker().postMessage({ type: 'transcribe', audio: float32 });
 }
