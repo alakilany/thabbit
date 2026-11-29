@@ -112,6 +112,7 @@ button.stat-chip:hover { border-color: var(--teal); color: var(--teal-d); }
 .lb-row .sc { font-weight: 700; color: var(--teal-d); white-space: nowrap; }
 .lb-row .mt { color: var(--ink2); font-size: 13px; text-align: left; }
 .lb-empty { color: var(--ink2); font-size: 14.5px; padding: 14px 0; }
+.lb-name { flex: 1; min-width: 150px; min-height: 48px; border-radius: 8px; border: 1px solid var(--hairline); font: inherit; font-size: 16px; padding: 6px 14px; text-align: right; color: var(--ink); }
 </style>
 </head>
 <body>
@@ -120,13 +121,13 @@ button.stat-chip:hover { border-color: var(--teal); color: var(--teal-d); }
     <p class="sub">اختبارات المتشابهات في القرآن الكريم — درّب حفظك على المواضع التي تُشبه بعضها.</p>
     <div class="statsbar">
         <span class="stat-chip" id="visitsChip" title="عدد زيارات الموقع لكل الزوار — زيارة واحدة تُحسب لكل جهاز في اليوم"><span class="ic">👥</span><b id="visitsNum">…</b></span>
-        <button class="stat-chip" id="lbBtn"><span class="ic">🏆</span><span>أفضل النتائج</span></button>
+        <button class="stat-chip" id="lbBtn"><span class="ic">🏆</span><span>المتصدرون</span></button>
     </div>
 
     <div class="lb-overlay hidden" id="lbOverlay">
         <div class="lb-card">
-            <h2>🏆 أفضل نتائجك</h2>
-            <p class="sub">محفوظة على هذا الجهاز فقط، ولا تُرسل إلى أي مكان.</p>
+            <h2>🏆 المتصدرون</h2>
+            <p class="sub">أعلى النتائج بين كل زوار الموقع. الاسم المستعار والنتيجة يظهران للجميع.</p>
             <div id="lbList" style="margin-top:10px"></div>
             <div class="row"><button class="btn btn-primary" id="lbClose">إغلاق</button></div>
         </div>
@@ -197,6 +198,11 @@ button.stat-chip:hover { border-color: var(--teal); color: var(--teal-d); }
             <p class="n" id="doneScore"></p>
             <p class="sub" id="doneNote"></p>
         </div>
+        <div class="row hidden" id="lbSubmitRow">
+            <input class="lb-name" id="lbName" maxlength="24" placeholder="اسمك المستعار للوحة المتصدرين">
+            <button class="btn btn-primary" id="lbSubmit">سجّل نتيجتك</button>
+        </div>
+        <p class="sub hidden" id="lbSubmitNote" style="margin-top:8px"></p>
         <div class="row">
             <button class="btn" id="retryWrong">إعادة الأخطاء</button>
             <button class="btn btn-primary" id="doneHome">الرئيسية</button>
