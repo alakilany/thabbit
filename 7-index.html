@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ثبّت - اختبارات المتشابهات في القرآن الكريم</title>
+<style>
+:root {
+    --ink: #251f21; --ink2: #585254; --ink4: #c0bebf; --hairline: #eae9ea;
+    --sand: #f4efec; --page: #ffffff; --teal: #73a89a; --teal-d: #4d8577; --red: #ed313e;
+    --gold: #b98a2f;
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+    font-family: -apple-system, "Segoe UI", Tahoma, "Noto Kufi Arabic", sans-serif;
+    background: var(--sand); color: var(--ink); line-height: 1.9;
+    display: flex; justify-content: center; padding: 16px;
+}
+main { background: var(--page); width: 100%; max-width: 430px; border-radius: 24px; padding: 24px 20px 32px; }
+h1 { font-size: 26px; font-weight: 700; }
+.sub { color: var(--ink2); font-size: 14px; margin-top: 2px; }
+section { border-top: 1px solid var(--hairline); margin-top: 20px; padding-top: 18px; }
+h2 { font-size: 18px; margin-bottom: 10px; }
+.hidden { display: none !important; }
+.note { background: var(--sand); border-radius: 12px; padding: 12px 14px; font-size: 14px; }
+.note b { display: block; margin-bottom: 4px; }
+.btn {
+    min-height: 48px; border-radius: 8px; border: 1px solid var(--hairline);
+    background: var(--page); color: var(--ink); font: inherit; font-size: 17px; padding: 6px 14px; cursor: pointer;
+}
+.btn-primary { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 600; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+footer { margin-top: 24px; font-size: 12.5px; color: var(--ink2); border-top: 1px solid var(--hairline); padding-top: 12px; }
+
+.tabs { display: flex; gap: 6px; margin: 16px 0 4px; }
+.tabs button {
+    flex: 1; min-height: 44px; border-radius: 8px; border: 1px solid var(--hairline);
+    background: var(--page); font: inherit; font-size: 15px; cursor: pointer; color: var(--ink2);
+}
+.tabs button.sel { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 600; }
+
+.sec-card {
+    display: block; width: 100%; text-align: right; border: 1px solid var(--hairline);
+    border-radius: 12px; padding: 12px 14px; margin-top: 10px; background: var(--page);
+    font: inherit; cursor: pointer; color: var(--ink);
+}
+.sec-card .t { font-size: 17px; font-weight: 600; }
+.sec-card .s { font-size: 13px; color: var(--ink2); }
+.sec-card .prog { height: 5px; background: var(--hairline); border-radius: 3px; margin-top: 8px; overflow: hidden; }
+.sec-card .prog i { display: block; height: 100%; background: var(--teal); width: 0; }
+.sec-card .pn { font-size: 12px; color: var(--teal-d); margin-top: 4px; }
+
+.opt {
+    display: block; width: 100%; text-align: right; border: 1.5px solid var(--hairline);
+    border-radius: 12px; padding: 12px 14px; margin-top: 10px; background: var(--page);
+    font: inherit; font-size: 19px; line-height: 2; cursor: pointer; color: var(--ink);
+    font-family: "Amiri", "Scheherazade New", "Noto Naskh Arabic", serif;
+}
+.opt.correct { border-color: var(--teal); background: #e9f4f1; }
+.opt.wrong { border-color: var(--red); background: #fdecec; }
+.opt.dim { opacity: 0.55; }
+
+.qprompt { font-size: 19px; line-height: 2.1; font-family: "Amiri", "Scheherazade New", "Noto Naskh Arabic", serif; }
+.qtype { display: inline-block; font-size: 12.5px; color: var(--teal-d); background: #e9f4f1; border-radius: 20px; padding: 2px 12px; margin-bottom: 8px; }
+.qbar { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--ink2); margin-bottom: 6px; }
+.qbar .bar { flex: 1; height: 5px; background: var(--hairline); border-radius: 3px; margin: 0 10px; overflow: hidden; }
+.qbar .bar i { display: block; height: 100%; background: var(--teal); }
+
+.review { margin-top: 14px; border: 1px solid var(--hairline); border-radius: 12px; padding: 12px 14px; background: #fdfcfa; }
+.review .ayah { font-family: "Amiri", "Scheherazade New", "Noto Naskh Arabic", serif; font-size: 19px; line-height: 2.2; margin-top: 8px; }
+.review .ref { font-size: 13px; color: var(--teal-d); font-weight: 600; font-family: -apple-system, "Segoe UI", Tahoma, sans-serif; }
+.review .w.d { color: var(--red); border-bottom: 2px solid var(--red); border-radius: 2px; }
+.review .dabit { margin-top: 12px; font-size: 14px; background: var(--sand); border-radius: 8px; padding: 8px 12px; }
+.review .dabit b { color: var(--gold); }
+
+.fb { font-size: 17px; font-weight: 600; margin-top: 12px; }
+.fb.ok { color: var(--teal-d); }
+.fb.bad { color: var(--red); }
+
+.row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.row .btn { flex: 1; }
+.score { text-align: center; padding: 18px 0 6px; }
+.score .n { font-size: 42px; font-weight: 700; color: var(--teal-d); }
+.len-pick { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; }
+.len-pick button { flex: 1; min-width: 64px; }
+.len-pick button.sel { background: var(--teal); border-color: var(--teal); color: #fff; font-weight: 600; }
+a { color: var(--teal-d); }
+</style>
+</head>
+<body>
+<main id="app">
+    <h1>ثبّت</h1>
+    <p class="sub">اختبارات المتشابهات في القرآن الكريم — درّب حفظك على المواضع التي تُشبه بعضها.</p>
+
+    <!-- HOME -->
+    <div id="homeView">
+        <div class="tabs" id="tabs">
+            <button data-tab="surah" class="sel">حسب السور</button>
+            <button data-tab="prophet">قصص الأنبياء</button>
+            <button data-tab="mixed">مسابقات</button>
+        </div>
+        <div id="secList"></div>
+
+        <section>
+            <h2>التسميع بالصوت</h2>
+            <p class="note"><b>مرحلة قادمة</b>التسميع كان متوقفًا بسبب مشكلة في التعرّف على الصوت. هنرجّعه هنا في التطبيق لما تنحل المشكلة.</p>
+        </section>
+
+        <section>
+            <h2>عن التطبيق</h2>
+            <p class="note" id="aboutNote"></p>
+        </section>
+        <footer id="foot"></footer>
+    </div>
+
+    <!-- SECTION -->
+    <div id="secView" class="hidden">
+        <p><button class="btn" id="backHome">→ الرئيسية</button></p>
+        <h2 id="secTitle" style="margin-top:12px"></h2>
+        <p class="sub" id="secSub"></p>
+        <div id="secProg" style="margin-top:10px"></div>
+        <h2 style="margin-top:18px">ابدأ اختبارًا</h2>
+        <div class="len-pick" id="lenPick"></div>
+        <div class="row">
+            <button class="btn btn-primary" id="startBtn">ابدأ</button>
+        </div>
+        <h2 style="margin-top:22px">أو راجع المتشابهات مباشرة</h2>
+        <p class="sub">كل مجموعة بمواضعها من المصحف، والفروق مظللة بالأحمر.</p>
+        <div class="row"><button class="btn" id="reviewBtn">عرض المراجعة</button></div>
+        <div id="groupList"></div>
+    </div>
+
+    <!-- SESSION -->
+    <div id="quizView" class="hidden">
+        <div class="qbar">
+            <span id="qNum"></span>
+            <span class="bar"><i id="qBarFill"></i></span>
+            <span id="qScore"></span>
+        </div>
+        <div id="qBox">
+            <span class="qtype" id="qType"></span>
+            <p class="qprompt" id="qPrompt"></p>
+            <div id="qOpts"></div>
+            <p class="fb hidden" id="qFb"></p>
+            <div class="row hidden" id="qAfter">
+                <button class="btn" id="qReview">عرض المواضع والضابط</button>
+                <button class="btn btn-primary" id="qNext">التالي</button>
+            </div>
+            <div id="qReviewBox"></div>
+        </div>
+    </div>
+
+    <!-- DONE -->
+    <div id="doneView" class="hidden">
+        <div class="score">
+            <p>انتهى الاختبار</p>
+            <p class="n" id="doneScore"></p>
+            <p class="sub" id="doneNote"></p>
+        </div>
+        <div class="row">
+            <button class="btn" id="retryWrong">إعادة الأخطاء</button>
+            <button class="btn btn-primary" id="doneHome">الرئيسية</button>
+        </div>
+    </div>
+</main>
+<script src="qd-1.js"></script>
+<script src="qd-2.js"></script>
+<script src="qd-3.js"></script>
+<script src="qd-4.js"></script>
+<script src="quiz.js"></script>
+</body>
+</html>
