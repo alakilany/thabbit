@@ -1,0 +1,16 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'io.github.alakilany.thabbit'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'io.github.alakilany.thabbit'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+}
