@@ -7,7 +7,7 @@ var AR=function(n){return String(n).replace(/[0-9]/g,function(c){return "٠١٢�
 var TYPE_NAMES={complete:"أكمل",formula:"اختيار من متعدد",which_surah:"اسم السورة",two_surahs:"السورتان",count:"عد المواضع",truefalse:"صح أم خطأ"};
 
 /* progress store */
-var LS="thabbit-quiz-v1";
+var LS="thabbit-quiz-v2";
 var store;
 try{store=JSON.parse(localStorage.getItem(LS)||"{}");}catch(e){store={};}
 function save(){try{localStorage.setItem(LS,JSON.stringify(store));}catch(e){}}
