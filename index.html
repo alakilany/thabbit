@@ -85,12 +85,52 @@ footer { margin-top: 24px; font-size: 12.5px; color: var(--ink2); border-top: 1p
 .len-pick button { flex: 1; min-width: 64px; }
 .len-pick button.sel { background: var(--teal); border-color: var(--teal); color: #fff; font-weight: 600; }
 a { color: var(--teal-d); }
+
+.statsbar { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.stat-chip {
+    display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--hairline);
+    border-radius: 20px; padding: 5px 14px; font-size: 14px; color: var(--ink2);
+    background: var(--page); font-family: inherit; line-height: 1.6;
+}
+button.stat-chip { cursor: pointer; font: inherit; font-size: 14px; }
+button.stat-chip:hover { border-color: var(--teal); color: var(--teal-d); }
+.stat-chip .ic { font-size: 16px; }
+.stat-chip b { color: var(--ink); font-weight: 600; }
+.lb-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 50;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.lb-card {
+    background: var(--page); border-radius: 16px; padding: 20px;
+    width: 100%; max-width: 380px; max-height: 80vh; overflow-y: auto;
+}
+.lb-row {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+    border-bottom: 1px solid var(--hairline); padding: 9px 0; font-size: 15px;
+}
+.lb-row:last-child { border-bottom: 0; }
+.lb-row .sc { font-weight: 700; color: var(--teal-d); white-space: nowrap; }
+.lb-row .mt { color: var(--ink2); font-size: 13px; text-align: left; }
+.lb-empty { color: var(--ink2); font-size: 14.5px; padding: 14px 0; }
 </style>
 </head>
 <body>
 <main id="app">
     <h1>ثبّت</h1>
     <p class="sub">اختبارات المتشابهات في القرآن الكريم — درّب حفظك على المواضع التي تُشبه بعضها.</p>
+    <div class="statsbar">
+        <span class="stat-chip" id="visitsChip" title="عدد زيارات الموقع لكل الزوار — زيارة واحدة تُحسب لكل جهاز في اليوم"><span class="ic">👥</span><b id="visitsNum">…</b></span>
+        <button class="stat-chip" id="lbBtn"><span class="ic">🏆</span><span>أفضل النتائج</span></button>
+    </div>
+
+    <div class="lb-overlay hidden" id="lbOverlay">
+        <div class="lb-card">
+            <h2>🏆 أفضل نتائجك</h2>
+            <p class="sub">محفوظة على هذا الجهاز فقط، ولا تُرسل إلى أي مكان.</p>
+            <div id="lbList" style="margin-top:10px"></div>
+            <div class="row"><button class="btn btn-primary" id="lbClose">إغلاق</button></div>
+        </div>
+    </div>
 
     <!-- HOME -->
     <div id="homeView">
@@ -175,5 +215,6 @@ a { color: var(--teal-d); }
 <script src="qd-3b.js"></script>
 <script src="qd-4.js"></script>
 <script src="qd-4b.js"></script>
-<script src="quiz.js"></script></body>
+<script src="quiz.js"></script>
+<script src="stats.js"></script></body>
 </html>
